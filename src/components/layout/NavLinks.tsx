@@ -8,8 +8,6 @@ const links = [
     { href: "/about", label: "About Us" },
     { href: "/products", label: "Product Catalogue" },
     { href: "/contact", label: "Contact Us" },
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/profile", label: "Profile" },
 ]
 
 export default function NavLinks() {
