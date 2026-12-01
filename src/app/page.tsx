@@ -1,6 +1,15 @@
+import type { Metadata } from "next"
 import Link from "next/link"
 import FeatureCard from "@/components/ui/FeatureCard"
 import Image from "next/image"
+
+export const metadata: Metadata = {
+    title: {
+        absolute: "Apricot Fitness Center | Coaching, Plans, and Fitness Gear",
+    },
+    description:
+        "Get a fitness plan built for your goals, train with a certified coach, and track your progress in one account.",
+}
 
 export default function HomePage() {
     return (
