@@ -2,6 +2,13 @@
 
 import { Suspense } from "react"
 import AuthPanel from "@/components/features/auth/AuthPanel"
+import type { Metadata } from "next"
+
+export const metadata: Metadata = {
+  title: "Log in or Sign up",
+  description:
+    "Log in to your Apricot Fitness account, or create a free account to get a personalized fitness plan.",
+}
 
 export default function LoginPage() {
   return (
