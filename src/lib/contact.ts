@@ -2,7 +2,7 @@
 // Swap these for your team's real details if you have them.
 
 export const contact = {
-  email: "hello@apricotfitness.example",
+  email: "hello@apricotfitness.com",
   phone: "+1 (555) 010-0199",
   phoneHref: "+15550100199",
   address: ["12 Fitness Avenue, Suite 4", "Springfield"],
