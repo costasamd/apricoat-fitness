@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation";
+import CartLink from "@/components/features/cart/CartLink"
 
 interface SessionUser {
   id: string;
@@ -18,8 +19,6 @@ const links = [
     { href: "/about", label: "About Us" },
     { href: "/products", label: "Product Catalogue" },
     { href: "/contact", label: "Contact Us" },
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/profile", label: "Profile" },
 ]
 
 export default function NavLinks() {
@@ -87,7 +86,9 @@ export default function NavLinks() {
                     </Link>
                 );
             })}
-           
+
+            <CartLink />
+
             {/* Switching between "Log in / Sign up" button and the logged-in user's "Log out" button. */}
             {!user ? (
                 <Link
