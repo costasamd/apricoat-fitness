@@ -2,6 +2,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
+import CartLink from "@/components/features/cart/CartLink"
 
 const links = [
     { href: "/", label: "Home" },
@@ -35,6 +36,7 @@ export default function NavLinks() {
                     </Link>
                 )
             })}
+            <CartLink />
             <Link
                 href="/login"
                 aria-current={pathname.startsWith("/login") ? "page" : undefined}

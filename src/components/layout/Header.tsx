@@ -2,6 +2,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { Suspense } from "react"
 import NavLinks from "@/components/layout/NavLinks"
+import CartLink from "@/components/features/cart/CartLink"
 
 export default function Header() {
   return (
@@ -23,9 +24,14 @@ export default function Header() {
           <span>Apricot Fitness</span>
         </Link>
 
-        <Suspense fallback={null}>
-          <NavLinks />
-        </Suspense>
+        <div className="flex items-center gap-4">
+          <div className="md:hidden">
+            <CartLink />
+          </div>
+          <Suspense fallback={null}>
+            <NavLinks />
+          </Suspense>
+        </div>
       </div>
     </header>
   )

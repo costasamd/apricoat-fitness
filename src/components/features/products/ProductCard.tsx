@@ -1,16 +1,7 @@
-import Link from "next/link"
-import { LOW_STOCK_LIMIT, type Category, type Product } from "@/lib/products"
-
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-})
-
-const categoryIcon: Record<Category, string> = {
-  Weights: "\u{1F3CB}\u{FE0F}",
-  "Resistance Bands": "\u{27B0}",
-  Recovery: "\u{1F486}",
-}
+import Image from "next/image"
+import { LOW_STOCK_LIMIT, type Product } from "@/lib/products"
+import { formatPrice } from "@/lib/format"
+import AddToCartButton from "@/components/features/cart/AddToCartButton"
 
 function stockInfo(stock: number) {
   if (stock === 0) {
@@ -31,11 +22,14 @@ export default function ProductCard({ product }: { product: Product }) {
 
   return (
     <li className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm">
-      <div
-        aria-hidden="true"
-        className="flex h-32 items-center justify-center bg-stone-100 text-5xl"
-      >
-        {categoryIcon[product.category]}
+      <div className="relative aspect-[4/3] bg-stone-100">
+        <Image
+          src={product.image}
+          alt={product.imageAlt}
+          fill
+          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+          className={`object-contain p-4 ${soldOut ? "opacity-50" : ""}`}
+        />
       </div>
 
       <div className="flex flex-1 flex-col p-5">
@@ -49,7 +43,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
         <div className="mt-4 flex items-center justify-between">
           <span className="text-lg font-bold text-emerald-950">
-            {currency.format(product.price)}
+            {formatPrice(product.price)}
           </span>
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold ${status.style}`}
@@ -63,13 +57,11 @@ export default function ProductCard({ product }: { product: Product }) {
             Currently unavailable
           </p>
         ) : (
-          <Link
-            href="/contact"
-            aria-label={`Ask about ${product.name}`}
-            className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800"
-          >
-            Ask about this item
-          </Link>
+          <AddToCartButton
+            productId={product.id}
+            name={product.name}
+            stock={product.stock}
+          />
         )}
       </div>
     </li>
