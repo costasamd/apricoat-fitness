@@ -37,8 +37,10 @@ export default function NavLinks() {
             })}
             <Link
                 href="/login"
-                aria-current={pathname.startsWith("/login") ? "page" : undefined}
-                className="inline-flex min-h-11 items-center rounded-lg bg-amber-700 px-4 py-2 font-semibold hover:bg-amber-800"
+                aria-current={
+                    pathname.startsWith("/login") ? "page" : undefined
+                }
+                className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 font-semibold text-white hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
             >
                 Log in / Sign up
             </Link>
