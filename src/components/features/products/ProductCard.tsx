@@ -1,16 +1,7 @@
-import Link from "next/link"
-import { LOW_STOCK_LIMIT, type Category, type Product } from "@/lib/products"
-
-const currency = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-})
-
-const categoryIcon: Record<Category, string> = {
-    Weights: "\u{1F3CB}\u{FE0F}",
-    "Resistance Bands": "\u{27B0}",
-    Recovery: "\u{1F486}",
-}
+import Image from "next/image"
+import { LOW_STOCK_LIMIT, type Product } from "@/lib/products"
+import { formatPrice } from "@/lib/format"
+import AddToCartButton from "@/components/features/cart/AddToCartButton"
 
 function stockInfo(stock: number) {
     if (stock === 0) {
@@ -39,15 +30,18 @@ export default function ProductCard({ product }: { product: Product }) {
 
     return (
         <li className="flex flex-col overflow-hidden rounded-lg border border-stone-200 bg-white shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
-            <div
-                aria-hidden="true"
-                className="flex h-32 items-center justify-center bg-stone-100 text-5xl dark:bg-zinc-800"
-            >
-                {categoryIcon[product.category]}
+            <div className="relative aspect-[4/3] bg-stone-100 dark:bg-zinc-800">
+                <Image
+                    src={product.image}
+                    alt={product.imageAlt}
+                    fill
+                    sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
+                    className={`object-contain p-4 ${soldOut ? "opacity-50" : ""}`}
+                />
             </div>
 
             <div className="flex flex-1 flex-col p-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-400">
                     {product.category}
                 </p>
 
@@ -61,7 +55,7 @@ export default function ProductCard({ product }: { product: Product }) {
 
                 <div className="mt-4 flex items-center justify-between gap-2">
                     <span className="text-lg font-bold text-emerald-950 dark:text-zinc-50">
-                        {currency.format(product.price)}
+                        {formatPrice(product.price)}
                     </span>
 
                     <span
@@ -72,17 +66,15 @@ export default function ProductCard({ product }: { product: Product }) {
                 </div>
 
                 {soldOut ? (
-                    <p className="mt-4 text-center text-sm font-medium text-stone-500 dark:text-zinc-400">
+                    <p className="mt-4 text-center text-sm font-medium text-stone-600 dark:text-zinc-300">
                         Currently unavailable
                     </p>
                 ) : (
-                    <Link
-                        href="/contact"
-                        aria-label={`Ask about ${product.name}`}
-                        className="mt-4 inline-flex min-h-11 items-center justify-center rounded-lg bg-amber-800 px-4 py-2 font-semibold text-white hover:bg-amber-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700"
-                    >
-                        Ask about this item
-                    </Link>
+                    <AddToCartButton
+                        productId={product.id}
+                        name={product.name}
+                        stock={product.stock}
+                    />
                 )}
             </div>
         </li>

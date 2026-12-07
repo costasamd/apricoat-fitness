@@ -3,14 +3,15 @@
 
 "use client"
 
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
 import Link from "next/link"
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation"
+import CartLink from "@/components/features/cart/CartLink"
 
 interface SessionUser {
-  id: string;
-  first_name: string;
-  role: "member" | "coach" | "admin";
+    id: string
+    first_name: string
+    role: "member" | "coach" | "admin"
 }
 
 const links = [
@@ -21,45 +22,45 @@ const links = [
 ]
 
 export default function NavLinks() {
-    const pathname = usePathname();
-    const router = useRouter();
-    const [user, setUser] = useState<SessionUser | null>(null);
-    const [loggingOut, setLoggingOut] = useState(false);
+    const pathname = usePathname()
+    const router = useRouter()
+    const [user, setUser] = useState<SessionUser | null>(null)
+    const [loggingOut, setLoggingOut] = useState(false)
 
     // Checks the current session status whenever the route changes
     useEffect(() => {
-        let isMounted = true;
+        let isMounted = true
 
         async function fetchSessionUser() {
             try {
-                const res = await fetch("/api/auth/me", { cache: "no-store" });
+                const res = await fetch("/api/auth/me", { cache: "no-store" })
                 if (!res.ok) {
-                if (isMounted) setUser(null);
-                return;
+                    if (isMounted) setUser(null)
+                    return
                 }
-                const data = await res.json();
-                if (isMounted) setUser(data.user ?? null);
+                const data = await res.json()
+                if (isMounted) setUser(data.user ?? null)
             } catch {
-                if (isMounted) setUser(null);
+                if (isMounted) setUser(null)
             }
         }
 
-        fetchSessionUser();
+        fetchSessionUser()
         return () => {
-            isMounted = false;
-        };
-    }, [pathname]);
+            isMounted = false
+        }
+    }, [pathname])
 
-  // Ends the user's authenticated session via POST /api/auth/logout
+    // Ends the user's authenticated session via POST /api/auth/logout
     async function handleLogout() {
-        setLoggingOut(true);
+        setLoggingOut(true)
         try {
-            await fetch("/api/auth/logout", { method: "POST" });
-            setUser(null);
-            router.push("/login");
-            router.refresh();
+            await fetch("/api/auth/logout", { method: "POST" })
+            setUser(null)
+            router.push("/login")
+            router.refresh()
         } finally {
-            setLoggingOut(false);
+            setLoggingOut(false)
         }
     }
 
@@ -83,15 +84,19 @@ export default function NavLinks() {
                     >
                         {link.label}
                     </Link>
-                );
+                )
             })}
-           
+
+            <CartLink />
+
             {/* Switching between "Log in / Sign up" button and the logged-in user's "Log out" button. */}
             {!user ? (
                 <Link
                     href="/login"
-                    aria-current={pathname.startsWith("/login") ? "page" : undefined}
-                    className="inline-flex min-h-11 items-center rounded-lg bg-amber-700 px-4 py-2 font-semibold text-white hover:bg-amber-800"
+                    aria-current={
+                        pathname.startsWith("/login") ? "page" : undefined
+                    }
+                    className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 font-semibold text-white hover:bg-amber-900"
                 >
                     Log in / Sign up
                 </Link>
@@ -107,12 +112,12 @@ export default function NavLinks() {
                         type="button"
                         onClick={handleLogout}
                         disabled={loggingOut}
-                        className="inline-flex min-h-11 items-center rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800 disabled:opacity-60"
+                        className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900 disabled:opacity-60"
                     >
                         {loggingOut ? "Logging out..." : "Log out"}
                     </button>
                 </div>
             )}
         </nav>
-    );
+    )
 }
