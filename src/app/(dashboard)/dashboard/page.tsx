@@ -49,7 +49,7 @@ async function DashboardContent() {
                     </span>
                     <Link
                         href={user.role === "member" ? "/profile" : "/members"}
-                        className="rounded-lg border border-emerald-700 bg-emerald-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-emerald-900"
+                        className="rounded-lg border border-emerald-700 bg-emerald-900 px-4 py-2 text-xs font-semibold text-amber-200 transition hover:bg-emerald-950"
                     >
                         {user.role === "member"
                             ? "Manage Profile"
