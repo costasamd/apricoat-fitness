@@ -158,7 +158,7 @@ export default function GoalsForm({ userId, initialGoals }: GoalsFormProps) {
                         {fieldErrors.primaryGoal && (
                             <p
                                 role="alert"
-                                className="mt-1 text-xs text-red-700"
+                                className="mt-1 text-xs text-red-800 dark:text-red-300"
                             >
                                 {fieldErrors.primaryGoal}
                             </p>
@@ -191,7 +191,7 @@ export default function GoalsForm({ userId, initialGoals }: GoalsFormProps) {
                         {fieldErrors.fitnessLevel && (
                             <p
                                 role="alert"
-                                className="mt-1 text-xs text-red-700"
+                                className="mt-1 text-xs text-red-800 dark:text-red-300"
                             >
                                 {fieldErrors.fitnessLevel}
                             </p>
@@ -220,7 +220,7 @@ export default function GoalsForm({ userId, initialGoals }: GoalsFormProps) {
                         {fieldErrors.daysAvailablePerWeek && (
                             <p
                                 role="alert"
-                                className="mt-1 text-xs text-red-700"
+                                className="mt-1 text-xs text-red-800 dark:text-red-300"
                             >
                                 {fieldErrors.daysAvailablePerWeek}
                             </p>
@@ -243,7 +243,7 @@ export default function GoalsForm({ userId, initialGoals }: GoalsFormProps) {
                                     className={`flex cursor-pointer items-center gap-2.5 rounded-lg border px-3 py-2 text-sm ${
                                         checked
                                             ? "border-emerald-700 bg-emerald-50 font-medium text-emerald-950"
-                                            : "border-stone-200 text-stone-700 hover:bg-stone-50"
+                                            : "border-stone-200 text-stone-700 hover:bg-stone-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
                                     }`}
                                 >
                                     <input
@@ -260,7 +260,10 @@ export default function GoalsForm({ userId, initialGoals }: GoalsFormProps) {
                         })}
                     </div>
                     {fieldErrors.preferredTrainingTypes && (
-                        <p role="alert" className="mt-1 text-xs text-red-700">
+                        <p
+                            role="alert"
+                            className="mt-1 text-xs text-red-800 dark:text-red-300"
+                        >
                             {fieldErrors.preferredTrainingTypes}
                         </p>
                     )}
@@ -280,7 +283,10 @@ export default function GoalsForm({ userId, initialGoals }: GoalsFormProps) {
                         className={inputClass}
                     />
                     {fieldErrors.limitations && (
-                        <p role="alert" className="mt-1 text-xs text-red-700">
+                        <p
+                            role="alert"
+                            className="mt-1 text-xs text-red-800 dark:text-red-300"
+                        >
                             {fieldErrors.limitations}
                         </p>
                     )}
