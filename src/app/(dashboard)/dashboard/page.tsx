@@ -44,7 +44,7 @@ async function DashboardContent() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full bg-amber-600 px-3.5 py-1 text-xs font-bold uppercase text-white">
+                    <span className="rounded-full bg-amber-800 px-3.5 py-1 text-xs font-bold uppercase text-white">
                         Role: {user.role}
                     </span>
                     <Link
@@ -72,7 +72,7 @@ async function DashboardContent() {
                                     "General Wellness"}
                             </span>
                         </p>
-                        <p className="text-xs text-stone-500">
+                        <p className="text-xs text-stone-600">
                             Schedule: {memberGoals?.daysAvailablePerWeek ?? 3}{" "}
                             days/week
                         </p>
@@ -88,7 +88,7 @@ async function DashboardContent() {
                                 {memberGoals?.fitnessLevel ?? "Beginner"}
                             </span>
                         </p>
-                        <p className="text-xs text-stone-500">
+                        <p className="text-xs text-stone-600">
                             Workout check-ins and weekly charts will render
                             here.
                         </p>
@@ -103,7 +103,7 @@ async function DashboardContent() {
                         </p>
                         <Link
                             href="/products"
-                            className="inline-block pt-1 text-xs font-semibold text-amber-700 hover:underline"
+                            className="inline-block pt-1 text-xs font-semibold text-amber-800 hover:underline"
                         >
                             Visit Product Catalogue &rarr;
                         </Link>
@@ -123,7 +123,7 @@ async function DashboardContent() {
                         </p>
                         <Link
                             href="/members"
-                            className="inline-block text-xs font-semibold text-amber-700 hover:underline"
+                            className="inline-block text-xs font-semibold text-amber-800 hover:underline"
                         >
                             Open Member Roster &rarr;
                         </Link>
@@ -139,7 +139,7 @@ async function DashboardContent() {
                         </p>
                         <Link
                             href="/plans/new"
-                            className="inline-block text-xs font-semibold text-amber-700 hover:underline"
+                            className="inline-block text-xs font-semibold text-amber-800 hover:underline"
                         >
                             + Create New Fitness Plan &rarr;
                         </Link>
@@ -166,7 +166,7 @@ async function DashboardContent() {
                         </Link>
                         <Link
                             href="/plans/new"
-                            className="inline-flex min-h-11 items-center rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
+                            className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
                         >
                             + Create Fitness Plan
                         </Link>
