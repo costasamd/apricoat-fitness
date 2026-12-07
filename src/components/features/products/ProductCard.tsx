@@ -41,7 +41,7 @@ export default function ProductCard({ product }: { product: Product }) {
             </div>
 
             <div className="flex flex-1 flex-col p-5">
-                <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                <p className="text-xs font-semibold uppercase tracking-wide text-amber-800 dark:text-amber-400">
                     {product.category}
                 </p>
 
@@ -66,7 +66,7 @@ export default function ProductCard({ product }: { product: Product }) {
                 </div>
 
                 {soldOut ? (
-                    <p className="mt-4 text-center text-sm font-medium text-stone-500 dark:text-zinc-400">
+                    <p className="mt-4 text-center text-sm font-medium text-stone-600 dark:text-zinc-300">
                         Currently unavailable
                     </p>
                 ) : (
