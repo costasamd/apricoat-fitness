@@ -166,7 +166,7 @@ async function DashboardContent() {
                         </Link>
                         <Link
                             href="/plans/new"
-                            className="inline-flex min-h-11 items-center rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-800"
+                            className="inline-flex min-h-11 items-center rounded-lg bg-amber-700 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
                         >
                             + Create Fitness Plan
                         </Link>
