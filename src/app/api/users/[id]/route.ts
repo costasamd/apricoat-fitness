@@ -1,60 +1,204 @@
-import { NextResponse } from 'next/server';
-import { getUserById, updateUserProfile, getMemberGoals, saveMemberGoals } from '@/lib/db';
+// Purpose: Updated previous implementation to handle GET and PATCH /api/users/[id] with RBAC permission checks,
+// field-level validation for profile updates and goals, and safe partial updates.
 
+import { NextResponse } from "next/server"
+import { getSessionUser } from "@/lib/auth-helpers"
+import {
+    getMemberGoals,
+    getUserById,
+    saveMemberGoals,
+    updateUserProfile,
+} from "@/lib/db"
+import { canViewMember } from "@/lib/access-control"
+import { validateGoalsInput, validateProfileUpdate } from "@/lib/validators"
+
+//This function handles GET requests to /api/users/[id] to retrieve a user's profile and goals.
 export async function GET(
-  _request: Request,
-  { params }: { params: Promise<{ id: string }> }
+    _request: Request,
+    { params }: { params: Promise<{ id: string }> }
 ) {
-  const { id } = await params;
-  const user = await getUserById(id);
-  if (!user) {
-    return NextResponse.json({ error: 'User not found' }, { status: 404 });
-  }
+    try {
+        const viewer = await getSessionUser()
+        if (!viewer) {
+            return NextResponse.json(
+                { error: "Authentication required." },
+                { status: 401 }
+            )
+        }
 
-  const goals = await getMemberGoals(id);
-  return NextResponse.json({ user, goals });
+        const { id } = await params
+        const targetUser = await getUserById(id)
+
+        if (!targetUser) {
+            return NextResponse.json(
+                { error: "User not found." },
+                { status: 404 }
+            )
+        }
+
+        // Issue #05: Enforce member/coach/admin read permissions
+        if (!canViewMember(viewer, targetUser)) {
+            return NextResponse.json(
+                {
+                    error: "Forbidden: You are not authorized to view this profile.",
+                },
+                { status: 403 }
+            )
+        }
+
+        const goals =
+            targetUser.role === "member" ? await getMemberGoals(id) : null
+
+        return NextResponse.json({ user: targetUser, goals }, { status: 200 })
+    } catch (error) {
+        console.error("GET /api/users/[id] error:", error)
+        return NextResponse.json(
+            { error: "Failed to retrieve user profile." },
+            { status: 500 }
+        )
+    }
 }
 
+// This function handles PATCH requests to update/edit a user's profile and fitness goals.
+// It includes RBAC checks, field-level validation, and safe partial updates.
 export async function PATCH(
-  request: Request,
-  { params }: { params: Promise<{ id: string }> }
+    request: Request,
+    { params }: { params: Promise<{ id: string }> }
 ) {
-  try {
-    const { id } = await params;
-    const body = await request.json();
+    try {
+        const viewer = await getSessionUser()
+        if (!viewer) {
+            return NextResponse.json(
+                { error: "Authentication required." },
+                { status: 401 }
+            )
+        }
 
-    // 1. Update contact fields if provided
-    const user = await updateUserProfile(id, {
-      firstName: body.firstName,
-      lastName: body.lastName,
-      phone: body.phone,
-    });
+        const { id } = await params
+        const targetUser = await getUserById(id)
 
-    if (!user) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
+        if (!targetUser) {
+            return NextResponse.json(
+                { error: "User not found." },
+                { status: 404 }
+            )
+        }
+
+        // Issue #05 & #07: Only the account owner or an admin can update this profile
+        const isOwner = String(viewer.id) === String(targetUser.id)
+        const isAdmin = viewer.role === "admin"
+
+        if (!isOwner && !isAdmin) {
+            return NextResponse.json(
+                {
+                    error: "Forbidden: You cannot update another user's profile.",
+                },
+                { status: 403 }
+            )
+        }
+
+        const body = (await request.json().catch(() => null)) as Record<
+            string,
+            unknown
+        > | null
+
+        if (!body || typeof body !== "object") {
+            return NextResponse.json(
+                { error: "Invalid request payload." },
+                { status: 400 }
+            )
+        }
+
+        const hasContactFields =
+            body.firstName !== undefined ||
+            body.lastName !== undefined ||
+            body.phone !== undefined
+
+        const hasGoalFields =
+            body.primaryGoal !== undefined ||
+            body.fitnessLevel !== undefined ||
+            body.daysAvailablePerWeek !== undefined ||
+            body.preferredTrainingTypes !== undefined ||
+            body.limitations !== undefined
+
+        if (!hasContactFields && !hasGoalFields) {
+            return NextResponse.json(
+                {
+                    error: "No valid profile or goal fields provided to update.",
+                },
+                { status: 400 }
+            )
+        }
+
+        let updatedUser = targetUser
+
+        // 1. Validate and update contact info if contact fields were submitted (Issue #07).
+        if (hasContactFields) {
+            const profileValidation = validateProfileUpdate({
+                firstName: body.firstName ?? targetUser.firstName,
+                lastName: body.lastName ?? targetUser.lastName,
+                phone:
+                    body.phone !== undefined
+                        ? body.phone
+                        : (targetUser.phone ?? ""),
+            })
+
+            if (!profileValidation.isValid || !profileValidation.sanitized) {
+                return NextResponse.json(
+                    {
+                        error: "Please fix the highlighted profile fields.",
+                        errors: profileValidation.errors,
+                    },
+                    { status: 400 }
+                )
+            }
+
+            const savedUser = await updateUserProfile(
+                id,
+                profileValidation.sanitized
+            )
+            if (savedUser) {
+                updatedUser = savedUser
+            }
+        }
+
+        // 2. Validate and update fitness goals if goal fields were submitted (Issue #09)
+        let updatedGoals =
+            targetUser.role === "member" ? await getMemberGoals(id) : null
+
+        if (hasGoalFields) {
+            if (targetUser.role !== "member") {
+                return NextResponse.json(
+                    {
+                        error: "Fitness goals can only be saved for member accounts.",
+                    },
+                    { status: 400 }
+                )
+            }
+
+            const goalsValidation = validateGoalsInput(body)
+            if (!goalsValidation.isValid || !goalsValidation.sanitized) {
+                return NextResponse.json(
+                    {
+                        error: "Please fix the highlighted goal fields.",
+                        errors: goalsValidation.errors,
+                    },
+                    { status: 400 }
+                )
+            }
+
+            updatedGoals = await saveMemberGoals(id, goalsValidation.sanitized)
+        }
+
+        return NextResponse.json(
+            { user: updatedUser, goals: updatedGoals },
+            { status: 200 }
+        )
+    } catch (error) {
+        console.error("PATCH /api/users/[id] error:", error)
+        return NextResponse.json(
+            { error: "Failed to update profile." },
+            { status: 500 }
+        )
     }
-
-    // 2. Update member goals if any goal fields are provided
-    let goals = await getMemberGoals(id);
-    if (
-      body.primaryGoal !== undefined ||
-      body.fitnessLevel !== undefined ||
-      body.daysAvailablePerWeek !== undefined ||
-      body.preferredTrainingTypes !== undefined ||
-      body.limitations !== undefined
-    ) {
-      goals = await saveMemberGoals(id, {
-        primaryGoal: body.primaryGoal ?? goals?.primaryGoal ?? null,
-        fitnessLevel: body.fitnessLevel ?? goals?.fitnessLevel ?? null,
-        daysAvailablePerWeek: body.daysAvailablePerWeek ?? goals?.daysAvailablePerWeek ?? null,
-        preferredTrainingTypes: body.preferredTrainingTypes ?? goals?.preferredTrainingTypes ?? [],
-        limitations: body.limitations ?? goals?.limitations ?? null,
-      });
-    }
-
-    return NextResponse.json({ user, goals });
-  } catch (err: unknown) {
-    const message = err instanceof Error ? err.message : 'Failed to update profile';
-    return NextResponse.json({ error: message }, { status: 400 });
-  }
 }
