@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation'
 import { Suspense } from 'react'
 import MembersList from '@/components/features/members/MembersList'
 import { getSessionUser } from '@/lib/auth-helpers'
-import { listVisibleMembers } from '@/lib/db'
+import { listCoaches, listVisibleMembers } from '@/lib/db'
 
 export const metadata: Metadata = {
     title: 'Members',
@@ -17,9 +17,12 @@ async function MembersContent() {
     if (!user) redirect('/login')
     if (user.role === "member") redirect('/login')
 
-    const members = await listVisibleMembers(user)
+    const [members, coaches] = await Promise.all([
+        listVisibleMembers(user),
+        user.role === 'admin' ? listCoaches() : Promise.resolve([]),
+    ])
 
-    return <MembersList members={members} />
+    return <MembersList members={members} viewerRole={user.role} coaches={coaches} />
 
 }
 

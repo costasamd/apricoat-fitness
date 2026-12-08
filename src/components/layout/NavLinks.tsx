@@ -98,7 +98,7 @@ export default function NavLinks() {
             ) : (
                 <div className="flex items-center gap-3">
                     <Link
-                        href={user.role === "admin" ? "/admin" : "/profile"}
+                        href={user.role === "admin" ? "/dashboard" : "/profile"}
                         className="text-sm font-medium text-amber-300 hover:underline"
                     >
                         Hi, {user.first_name}

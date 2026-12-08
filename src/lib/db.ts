@@ -147,16 +147,34 @@ export async function listVisibleMembers(viewer: { id: string; role: Role }): Pr
  */
 export async function assignCoachToMember(
   memberId: string,
-  coachId: string | null,
+  coachId: number | null,
 ): Promise<User | null> {
   const rows = (await sql`
     UPDATE users
-    SET coach_id = ${coachId}
-    WHERE id = ${memberId} AND role = 'member'
+    SET coach_id = ${coachId}::int, updated_at = now()
+    WHERE id = ${memberId}::int
+     AND role = 'member'
+     AND (${coachId}::int IS NULL OR EXISTS (
+       SELECT 1 FROM users c
+       WHERE c.id = ${coachId}::int AND c.role = 'coach' AND c.status = 'active'
+     ))
     RETURNING id, email, first_name AS "firstName", last_name AS "lastName", phone,
               role, status, coach_id AS "coachId"
   `) as User[];
   return rows[0] ?? null;
+}
+
+export type CoachOption = {id: string | number; firstName: string; lastName: string};
+
+export async function listCoaches (): Promise<CoachOption[]> {
+  return (
+    await sql`
+      SELECT id, first_name AS "firstName", last_name AS "lastName"
+      FROM users
+      WHERE role = 'coach' AND status = 'active'
+      ORDER BY last_name, first_name
+      `
+  ) as CoachOption[];
 }
 
 /**
@@ -318,3 +336,16 @@ export async function listWorkoutsByPlanId(planId: string): Promise<Workout[]> {
   `) as Workout[];
 }
 
+/** Delete a member account. Returns false if no member matches. */
+export async function deactivateMember(memberId: string): Promise<boolean> {
+  const rows = await sql`
+   UPDATE users
+    SET status = 'inactive', updated_at = now()
+    WHERE id = ${memberId}::int AND role = 'member' AND status = 'active'
+    RETURNING id
+  `;
+  if (rows.length === 0) return false;
+
+  await sql`DELETE FROM sessions WHERE users_id = ${memberId}::int`;
+  return true;
+}

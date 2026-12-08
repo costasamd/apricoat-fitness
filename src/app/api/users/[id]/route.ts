@@ -8,6 +8,8 @@ import {
     getUserById,
     saveMemberGoals,
     updateUserProfile,
+    assignCoachToMember,
+    deactivateMember,
 } from "@/lib/db"
 import { canViewMember } from "@/lib/access-control"
 import { validateGoalsInput, validateProfileUpdate } from "@/lib/validators"
@@ -109,6 +111,43 @@ export async function PATCH(
             )
         }
 
+        //handles the coach assignment to a member if the coachId is present in the request body
+        if("coachId" in body){
+            
+            if (viewer.role !== "admin"){
+                return NextResponse.json({error: "Forbidden: Only admins can assign coaches to members."}, {status: 403})
+            }
+
+            if (Object.keys(body).length > 1){
+                return NextResponse.json({error: "Invalid request payload. Only coachId can be updated in this request."}, {status: 400})
+            }
+
+            const coachId = body.coachId
+            if (coachId !== null && !Number.isInteger(coachId)){
+                return NextResponse.json(
+                    {error: "coachId must be an integer or null."},
+                    {status: 400})
+            }
+
+            if (targetUser.role !== "member"){
+                return NextResponse.json(
+                    {error: "Only members can be assigned to coach."},
+                    {status: 400}
+                )
+            }
+
+            const assigned = await assignCoachToMember(id,coachId as number | null)
+            if (!assigned){
+                return NextResponse.json(
+                    {error: "Coach not found, inactive or not a coach."},
+                    {status: 400}
+                )
+            }
+
+            return NextResponse.json({user: assigned}, {status: 200})
+
+        }
+
         const hasContactFields =
             body.firstName !== undefined ||
             body.lastName !== undefined ||
@@ -199,6 +238,55 @@ export async function PATCH(
         return NextResponse.json(
             { error: "Failed to update profile." },
             { status: 500 }
+        )
+    }
+}
+
+export async function DELETE (
+    _request: Request,
+    {params}: {params: Promise<{id: string}>}
+) {
+    try {
+        const viewer = await getSessionUser()
+        if (!viewer) {
+            return NextResponse.json(
+                { error: "Authentication required." },
+                { status: 401 }
+            )
+        }
+        if (viewer.role !== "admin") {
+            return NextResponse.json(
+                { error: "Forbidden: Only admins can delete members." },
+                { status: 403 }
+            )
+        }
+
+        const {id} = await params
+        if (!/^\d+$/.test(id)) {
+            return NextResponse.json(
+                {error: "Invalid id"},
+                {status: 400}
+            )
+        }
+
+        const deactivated = await deactivateMember(id)
+        if (!deactivated) {
+            return NextResponse.json(
+                {error: "Active member not found."},
+                {status: 404}
+            )
+        }
+
+        return NextResponse.json(
+            {success: true},
+            {status: 200}
+        )
+
+    }catch (error){
+        console.error("DELETE /api/users/[id] error:", error)
+        return NextResponse.json(
+            {error: "Failed to delete member."},
+            {status: 500}
         )
     }
 }
