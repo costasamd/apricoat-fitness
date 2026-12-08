@@ -94,7 +94,7 @@ export default function NavLinks() {
                 {/* Switching between "Log in / Sign up" button and the logged-in user's "Log out" button. */}
                 {!user ? (
                     <Link
-                        href={user.role === "admin" ? "/dashboard" : "/profile"}
+                        href="/login"
                         className="text-sm font-medium text-amber-300 hover:underline"
                     >
                         Log in / Sign up
@@ -102,7 +102,7 @@ export default function NavLinks() {
                 ) : (
                     <div className="flex items-center gap-3">
                         <Link
-                            href={user.role === "admin" ? "/admin" : "/profile"}
+                            href={user.role === "admin" ? "/dashboard" : "/profile"}
                             className="text-sm font-medium text-amber-300 hover:underline"
                         >
                             Hi, {user.first_name}
@@ -123,7 +123,7 @@ export default function NavLinks() {
                 links={links}
                 pathname={pathname}
                 userName={user ? user.first_name : null}
-                accountHref={user?.role === "admin" ? "/admin" : "/profile"}
+                accountHref={user?.role === "admin" ? "/dashboard" : "/profile"}
                 loggingOut={loggingOut}
                 onLogout={handleLogout}
             />
