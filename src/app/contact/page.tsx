@@ -9,7 +9,7 @@ const topics = [
     },
     {
         title: "Gear and stock",
-        text: "Check availability, ask about an item in the Product Catalogue or arrange an order.",
+        text: "Ask about an item in the Product Catalogue or follow up on an order you have placed.",
         subject: "Gear and stock enquiry",
     },
     {
@@ -26,7 +26,7 @@ const faqs = [
     },
     {
         question: "How do I order gear?",
-        answer: "Browse the Product Catalogue and check the stock badge on each item. Use the Ask about this item button or message us, and we will confirm availability and arrange your order.",
+        answer: "Browse the Product Catalogue, check the stock badge on each item, add what you need to your cart and check out. If you have a question about an item first, message us.",
     },
     {
         question: "Can I change my goals or plan later?",
