@@ -1,0 +1,24 @@
+From 0078c1caea08390ebac28c94c38da5ef5cfc62f7 Mon Sep 17 00:00:00 2001
+From: v <v@x>
+Date: Tue, 8 Dec 2026 12:06:34 +0000
+Subject: [PATCH] Rename admin dashboard button to Manage Fitness Plans
+
+---
+ src/app/(dashboard)/dashboard/page.tsx | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/src/app/(dashboard)/dashboard/page.tsx b/src/app/(dashboard)/dashboard/page.tsx
+index e24d944..77fd0d1 100644
+--- a/src/app/(dashboard)/dashboard/page.tsx
++++ b/src/app/(dashboard)/dashboard/page.tsx
+@@ -168,7 +168,7 @@ async function DashboardContent() {
+                             href="/plans/new"
+                             className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
+                         >
+-                            + Create Fitness Plan
++                            Manage Fitness Plans
+                         </Link>
+                     </div>
+                 </section>
+-- 
+2.43.0

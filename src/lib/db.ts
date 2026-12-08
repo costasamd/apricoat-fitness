@@ -281,14 +281,21 @@ export async function getPlanById(id: string): Promise<FitnessPlan | null> {
   return rows[0] ?? null;
 }
 
-/** Newest first. Archived plans are included; filter in the caller if needed. */
-export async function listPlansByMemberId(memberId: string): Promise<FitnessPlan[]> {
+/**
+ * Newest first. Archived (soft-deleted) plans are hidden unless
+ * includeArchived is true.
+ */
+export async function listPlansByMemberId(
+  memberId: string,
+  includeArchived = false,
+): Promise<FitnessPlan[]> {
   return (await sql`
     SELECT id, member_id AS "memberId", created_by AS "createdBy", title,
            description, objectives, start_date::text AS "startDate",
            end_date::text AS "endDate", status
     FROM fitness_plans
     WHERE member_id = ${memberId}
+      AND (${includeArchived}::boolean OR status = 'active')
     ORDER BY created_at DESC
   `) as FitnessPlan[];
 }
@@ -399,4 +406,21 @@ export async function createPlanWithWorkouts(input: {
     FROM new_plan
   `) as FitnessPlan[];
   return rows[0] as FitnessPlan;
+}
+
+/**
+ * Soft delete: marks the plan as archived instead of removing the row, so the
+ * plan, its workouts and exercises stay in the database.
+ * Returns null when the plan does not exist or is already archived.
+ */
+export async function archiveFitnessPlan(id: string): Promise<FitnessPlan | null> {
+  const rows = (await sql`
+    UPDATE fitness_plans
+    SET status = 'archived'
+    WHERE id = ${id} AND status = 'active'
+    RETURNING id, member_id AS "memberId", created_by AS "createdBy", title,
+              description, objectives, start_date::text AS "startDate",
+              end_date::text AS "endDate", status
+  `) as FitnessPlan[];
+  return rows[0] ?? null;
 }

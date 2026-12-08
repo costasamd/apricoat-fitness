@@ -56,7 +56,11 @@ export async function GET(request: Request) {
             )
         }
 
-        const plans = await listPlansByMemberId(memberId)
+        // Archived (soft-deleted) plans are hidden unless a coach or admin asks for them
+        const includeArchived =
+            searchParams.get("includeArchived") === "true" &&
+            viewer.role !== "member"
+        const plans = await listPlansByMemberId(memberId, includeArchived)
         return NextResponse.json({ plans }, { status: 200 })
     } catch (error) {
         console.error("GET /api/plans error:", error)
