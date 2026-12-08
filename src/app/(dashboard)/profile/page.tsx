@@ -8,6 +8,7 @@ import { Suspense } from "react"
 import GoalsForm from "@/components/features/profile/GoalsForm"
 import ProfileCard from "@/components/features/profile/ProfileCard"
 import ProfileCardSkeleton from "@/components/features/profile/ProfileCardSkeleton"
+import ProfileFormSkeleton from "@/components/features/profile/ProfileFormSkeleton"
 import ProfileForm from "@/components/features/profile/ProfileForm"
 import { getSessionUser } from "@/lib/auth-helpers"
 import { getMemberGoals } from "@/lib/db"
@@ -70,7 +71,15 @@ export default function ProfilePage() {
             </div>
 
             <div className="mt-8 max-w-3xl">
-                <Suspense fallback={<ProfileCardSkeleton />}>
+                <Suspense
+                    fallback={
+                        <div className="space-y-8">
+                            <ProfileCardSkeleton />
+                            <ProfileFormSkeleton fields={3} />
+                            <ProfileFormSkeleton fields={5} />
+                        </div>
+                    }
+                >
                     <ProfileContent />
                 </Suspense>
             </div>
