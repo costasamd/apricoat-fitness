@@ -10,8 +10,10 @@
 import { Suspense } from "react"
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import DashboardSkeleton from "@/components/features/dashboard/DashboardSkeleton"
+import PlanList from "@/components/features/plans/PlanList"
 import { getSessionUser } from "@/lib/auth-helpers"
-import { getMemberGoals } from "@/lib/db"
+import { getMemberGoals, listPlansByMemberId } from "@/lib/db"
 
 // Async server component that verifies the session and loads live member goals from PostgreSQL
 async function DashboardContent() {
@@ -23,6 +25,10 @@ async function DashboardContent() {
 
     const memberGoals =
         user.role === "member" ? await getMemberGoals(user.id) : null
+
+    // The signed-in member's assigned fitness plans (Issue 11)
+    const plans =
+        user.role === "member" ? await listPlansByMemberId(user.id) : []
 
     return (
         <div className="mx-auto max-w-7xl space-y-8 px-4 py-10">
@@ -111,6 +117,23 @@ async function DashboardContent() {
                 </section>
             )}
 
+            {user.role === "member" && (
+                <section
+                    aria-labelledby="my-plans-heading"
+                    className="rounded-xl border border-stone-200 bg-white p-6 shadow-sm dark:border-zinc-700 dark:bg-zinc-900"
+                >
+                    <h2
+                        id="my-plans-heading"
+                        className="font-heading text-lg font-bold text-emerald-950 dark:text-zinc-50"
+                    >
+                        My Fitness Plans
+                    </h2>
+                    <div className="mt-2">
+                        <PlanList plans={plans} />
+                    </div>
+                </section>
+            )}
+
             {user.role === "coach" && (
                 <section className="grid gap-6 md:grid-cols-2">
                     <div className="space-y-3 rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
@@ -180,13 +203,7 @@ async function DashboardContent() {
 // Outer page wrapper providing a Suspense boundary required by Next.js 16
 export default function DashboardPage() {
     return (
-        <Suspense
-            fallback={
-                <div className="mx-auto max-w-7xl px-4 py-12 text-center text-sm text-stone-600">
-                    Loading your dashboard...
-                </div>
-            }
-        >
+        <Suspense fallback={<DashboardSkeleton />}>
             <DashboardContent />
         </Suspense>
     )
