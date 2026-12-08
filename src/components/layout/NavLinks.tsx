@@ -95,17 +95,14 @@ export default function NavLinks() {
                 {!user ? (
                     <Link
                         href="/login"
-                        aria-current={
-                            pathname.startsWith("/login") ? "page" : undefined
-                        }
-                        className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 font-semibold text-white hover:bg-amber-900"
+                        className="text-sm font-medium text-amber-300 hover:underline"
                     >
                         Log in / Sign up
                     </Link>
                 ) : (
                     <div className="flex items-center gap-3">
                         <Link
-                            href={user.role === "admin" ? "/admin" : "/profile"}
+                            href={user.role === "admin" ? "/dashboard" : "/profile"}
                             className="text-sm font-medium text-amber-300 hover:underline"
                         >
                             Hi, {user.first_name}
@@ -126,7 +123,7 @@ export default function NavLinks() {
                 links={links}
                 pathname={pathname}
                 userName={user ? user.first_name : null}
-                accountHref={user?.role === "admin" ? "/admin" : "/profile"}
+                accountHref={user?.role === "admin" ? "/dashboard" : "/profile"}
                 loggingOut={loggingOut}
                 onLogout={handleLogout}
             />
