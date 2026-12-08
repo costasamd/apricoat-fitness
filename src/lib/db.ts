@@ -318,3 +318,85 @@ export async function listWorkoutsByPlanId(planId: string): Promise<Workout[]> {
   `) as Workout[];
 }
 
+
+/**
+ * Creates a plan together with its workouts and exercises in ONE statement, so
+ * either everything is saved or nothing is (no half-created plans).
+ * Workouts and exercises are passed as JSON text, the same approach as
+ * saveMemberGoals. Positions follow the order of the arrays (starting at 1).
+ * Throws if memberId is not an active member or createdBy is not a coach or
+ * admin (the database enforces both).
+ */
+export async function createPlanWithWorkouts(input: {
+  memberId: string;
+  createdBy: string;
+  title: string;
+  objectives: string;
+  description?: string | null;
+  startDate?: string | null;
+  endDate?: string | null;
+  workouts: {
+    name: string;
+    weekNumber: number;
+    dayOfWeek: number | null;
+    durationMinutes: number | null;
+    instructions: string | null;
+    exercises: {
+      name: string;
+      sets: number | null;
+      reps: number | null;
+      durationSeconds: number | null;
+      restSeconds: number | null;
+      notes: string | null;
+    }[];
+  }[];
+}): Promise<FitnessPlan> {
+  const workoutsJson = JSON.stringify(input.workouts);
+  const rows = (await sql`
+    WITH new_plan AS (
+      INSERT INTO fitness_plans
+        (member_id, created_by, title, description, objectives, start_date, end_date)
+      VALUES (${input.memberId}, ${input.createdBy}, ${input.title},
+              ${input.description ?? null}, ${input.objectives},
+              ${input.startDate ?? null}, ${input.endDate ?? null})
+      RETURNING id, member_id, created_by, title, description, objectives,
+                start_date, end_date, status
+    ),
+    new_workouts AS (
+      INSERT INTO workouts
+        (plan_id, name, week_number, day_of_week, position, duration_minutes, instructions)
+      SELECT np.id,
+             w.value->>'name',
+             (w.value->>'weekNumber')::int,
+             (w.value->>'dayOfWeek')::int,
+             w.ordinality::int,
+             (w.value->>'durationMinutes')::int,
+             w.value->>'instructions'
+      FROM new_plan np,
+           jsonb_array_elements(${workoutsJson}::jsonb) WITH ORDINALITY AS w(value, ordinality)
+      RETURNING id, position
+    ),
+    new_exercises AS (
+      INSERT INTO workout_exercises
+        (workout_id, position, name, sets, reps, duration_seconds, rest_seconds, notes)
+      SELECT nw.id,
+             e.ordinality::int,
+             e.value->>'name',
+             (e.value->>'sets')::int,
+             (e.value->>'reps')::int,
+             (e.value->>'durationSeconds')::int,
+             (e.value->>'restSeconds')::int,
+             e.value->>'notes'
+      FROM new_workouts nw
+      JOIN jsonb_array_elements(${workoutsJson}::jsonb) WITH ORDINALITY AS w(value, ordinality)
+        ON w.ordinality::int = nw.position
+      CROSS JOIN LATERAL jsonb_array_elements(w.value->'exercises') WITH ORDINALITY AS e(value, ordinality)
+      RETURNING id
+    )
+    SELECT id, member_id AS "memberId", created_by AS "createdBy", title,
+           description, objectives, start_date::text AS "startDate",
+           end_date::text AS "endDate", status
+    FROM new_plan
+  `) as FitnessPlan[];
+  return rows[0] as FitnessPlan;
+}
