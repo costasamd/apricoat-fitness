@@ -3,7 +3,12 @@
 
 import { NextResponse } from "next/server"
 import { getSessionUser } from "@/lib/auth-helpers"
-import { createFitnessPlan, getUserById, listPlansByMemberId } from "@/lib/db"
+import {
+    createPlanWithWorkouts,
+    getUserById,
+    listPlansByMemberId,
+} from "@/lib/db"
+import { validatePlanInput } from "@/lib/validators"
 import {
     AuthError,
     canViewMember,
@@ -51,7 +56,11 @@ export async function GET(request: Request) {
             )
         }
 
-        const plans = await listPlansByMemberId(memberId)
+        // Archived (soft-deleted) plans are hidden unless a coach or admin asks for them
+        const includeArchived =
+            searchParams.get("includeArchived") === "true" &&
+            viewer.role !== "member"
+        const plans = await listPlansByMemberId(memberId, includeArchived)
         return NextResponse.json({ plans }, { status: 200 })
     } catch (error) {
         console.error("GET /api/plans error:", error)
@@ -62,27 +71,43 @@ export async function GET(request: Request) {
     }
 }
 
-//This function handles POST requests to /api/plans to create a new fitness plan for a member,
-// with RBAC checks to ensure that only authorized users (coaches and admins) can create plans.
+// This function handles POST requests to /api/plans to create a new fitness plan for a member (Issue #10/#11).
+// Order of checks: 401/403 role -> 400 validation (lists every missing field) -> 404 member ->
+// 403 member not assigned to this coach -> 422 member has no active profile -> 201 saved.
 export async function POST(request: Request) {
     try {
         const sessionUser = await getSessionUser()
 
-        // Issue #05: Reject members with 403 Forbidden; only coaches and admins can create plans
+        // Only coaches and admins can create plans (Issue #05)
         const authorizedCreator = requireRole(sessionUser, ["coach", "admin"])
 
-        const body = await request.json()
-        const { memberId, title, objectives, description, startDate, endDate } =
-            body
-
-        if (!memberId || !title || !objectives) {
+        let body: unknown
+        try {
+            body = await request.json()
+        } catch {
             return NextResponse.json(
-                { error: "memberId, title, and objectives are required." },
+                { error: "Request body must be valid JSON." },
                 { status: 400 }
             )
         }
 
-        const targetMember = await getUserById(String(memberId))
+        // Scenario 2: block incomplete or invalid plans and list the missing fields
+        const validation = validatePlanInput(
+            (body ?? {}) as Record<string, unknown>
+        )
+        if (!validation.isValid || !validation.sanitized) {
+            return NextResponse.json(
+                {
+                    error: "Some required fields are missing or invalid.",
+                    errors: validation.errors,
+                    missingFields: validation.missingFields,
+                },
+                { status: 400 }
+            )
+        }
+        const input = validation.sanitized
+
+        const targetMember = await getUserById(input.memberId)
         if (!targetMember || targetMember.role !== "member") {
             return NextResponse.json(
                 { error: "Target member not found." },
@@ -90,7 +115,7 @@ export async function POST(request: Request) {
             )
         }
 
-        // Coaches may only create plans for members assigned to them
+        // Scenario 3: coaches may only create plans for members assigned to them
         if (
             authorizedCreator.role === "coach" &&
             !isCoachOfMember(authorizedCreator.id, targetMember)
@@ -103,14 +128,20 @@ export async function POST(request: Request) {
             )
         }
 
-        const plan = await createFitnessPlan({
-            memberId: String(memberId),
+        // Scenario 4: no plan for a member whose profile is not active
+        if (targetMember.status !== "active") {
+            return NextResponse.json(
+                {
+                    error: "This member doesn't have an active profile, so a plan can't be created.",
+                },
+                { status: 422 }
+            )
+        }
+
+        // Scenario 1: save the plan with its workouts and exercises, linked to the member
+        const plan = await createPlanWithWorkouts({
+            ...input,
             createdBy: String(authorizedCreator.id),
-            title,
-            objectives,
-            description,
-            startDate,
-            endDate,
         })
 
         return NextResponse.json({ plan }, { status: 201 })
@@ -121,8 +152,10 @@ export async function POST(request: Request) {
                 { status: err.status }
             )
         }
-        const message =
-            err instanceof Error ? err.message : "Failed to create plan."
-        return NextResponse.json({ error: message }, { status: 400 })
+        console.error("POST /api/plans error:", err)
+        return NextResponse.json(
+            { error: "Failed to create plan. Please try again." },
+            { status: 500 }
+        )
     }
 }

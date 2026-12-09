@@ -191,7 +191,7 @@ async function DashboardContent() {
                             href="/plans/new"
                             className="inline-flex min-h-11 items-center rounded-lg bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
                         >
-                            + Create Fitness Plan
+                            Manage Fitness Plans
                         </Link>
                     </div>
                 </section>
