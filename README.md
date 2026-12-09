@@ -12,12 +12,12 @@ Apricot Fitness Center is an all-in-one web platform offering professional coach
 
 ## Team members
 
-| Name | Contribution |
-|---|---|
-| Samuel Costa | ___ |
-| Damilola Adefenwa | ___ |
-| Leilany Dumlao | ___ |
-| Vivian Eze | ___ |
+| Name | 
+|---|
+| Samuel Costa | 
+| Damilola Adefenwa | 
+| Leilany Dumlao | 
+| Vivian Eze | 
 
 ## Tech stack
 
