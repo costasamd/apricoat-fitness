@@ -441,6 +441,8 @@ export async function archiveFitnessPlan(id: string): Promise<FitnessPlan | null
               end_date::text AS "endDate", status
   `) as FitnessPlan[];
   return rows[0] ?? null;
+}
+
 /** Delete a member account. Returns false if no member matches. */
 export async function deactivateMember(memberId: string): Promise<boolean> {
   const rows = await sql`
